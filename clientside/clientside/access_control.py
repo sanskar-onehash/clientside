@@ -72,7 +72,7 @@ def enforce_script_control_request_access():
 		_ensure_internal_user()
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def execute_system_console_code(doc):
 	_ensure_internal_user()
 

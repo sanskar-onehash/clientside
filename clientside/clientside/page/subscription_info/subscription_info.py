@@ -1,11 +1,11 @@
 import frappe
+
+from clientside.clientside.user_limits import count_active_users
 from clientside.clientside.utils import (
     get_database_size_of_site,
     get_total_files_size,
     get_backup_size_of_site,
 )
-
-SYSTEM_DEFAULT_USERS = ["Guest", "Administrator"]
 
 
 def site_stripe_config():
@@ -24,29 +24,12 @@ def get_number_of_emails_sent():
     return frappe.conf.onehash_mail_usage or 0
 
 
-def get_active_users(exclude_users=[]):
+def get_active_users(exclude_users=()):
     try:
-        exclude_users.extend(SYSTEM_DEFAULT_USERS)
-        active_users_list = frappe.get_all(
-            "User",
-            fields=["name", "email", "user_type", "enabled"],
-            filters={
-                "name": ["not in", exclude_users],
-                "user_type": ["!=", "Website User"],
-            },
-        )
-        customer_email = frappe.conf.get("customer_email")
-        if customer_email.endswith("@onehash.ai"):
-            active_users = sum(1 for user in active_users_list if user.get("enabled"))
-        else:
-            active_users = sum(
-                1
-                for user in active_users_list
-                if user.get("enabled") and not user["email"].endswith("@onehash.ai")
-            )
-        return active_users
-    except Exception as e:
-        print(f"Error Counting Active Users: {e}")
+        customer_email = (frappe.conf.get("customer_email") or "").lower()
+        return count_active_users(customer_email, exclude_users)
+    except Exception as exc:
+        print(f"Error Counting Active Users: {exc}")
         return 0
 
 

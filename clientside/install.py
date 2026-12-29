@@ -241,6 +241,7 @@ def update_notification_channels():
     if "WhatsApp" not in options:
         options.append("WhatsApp")
         frappe.db.set_value("DocField", field.name, "options", "\n".join(options))
+        frappe.clear_cache(doctype="Notification")
         frappe.db.commit()
 
 

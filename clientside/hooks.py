@@ -51,6 +51,7 @@ app_include_js = [
 # }
 
 after_migrate = [
+    "clientside.install.update_notification_channels",
     "clientside.api.update_workspaces",
     "clientside.api.disable_legacy_backup_jobs",
 ]

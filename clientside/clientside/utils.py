@@ -1,3 +1,5 @@
+import shlex
+
 import frappe
 import json
 import os
@@ -221,7 +223,7 @@ def remove_erpnext_workspace():
         
 def update_lead_status(email):
     cmd="bench --site {} execute bettersaas.api.update_lead_status --args {}".format(
-            frappe.conf.admin_url, email
+            frappe.conf.admin_url, shlex.quote(email)
         )
     frappe.utils.execute_in_shell(cmd)
 

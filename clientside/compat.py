@@ -102,6 +102,35 @@ def _restore_script_request():
     safe_exec.get_safe_globals = _mark(get_safe_globals)
 
 
+# Web form list pages: get_form_data puts a list of choices into a Link field's "options",
+# and newer releases refuse to serialise that, so the list's filter boxes fail.
+
+
+@frappe.whitelist(methods=["POST", "PUT"], allow_guest=True)
+def get_form_data(
+    doctype: str,
+    docname: str | None = None,
+    web_form_name: str | None = None,
+    web_form_request_key: str | None = None,
+):
+    from frappe.website.doctype.web_form import web_form
+
+    extra = {"web_form_request_key": web_form_request_key} if web_form_request_key else {}
+    out = web_form.get_form_data(doctype=doctype, docname=docname, web_form_name=web_form_name, **extra)
+
+    choices = {}
+    for row in out.web_form.web_form_fields:
+        if isinstance(row.options, list):
+            choices[row.name], row.options = row.options, None
+    if choices:
+        data = out.web_form.as_dict(no_nulls=True)
+        for row in data["web_form_fields"]:
+            if row.get("name") in choices:
+                row["options"] = choices[row["name"]]
+        out.web_form = data
+    return out
+
+
 # Email templates and scripts call user.reset_password(), which became private. It comes back
 # for portal users only, so a template can never produce a reset link for a staff account.
 

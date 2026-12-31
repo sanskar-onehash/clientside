@@ -157,6 +157,7 @@ scheduler_events = {
 # ------------------------------
 #
 override_whitelisted_methods = {
+    "frappe.website.doctype.web_form.web_form.get_form_data": "clientside.compat.get_form_data",
     "frappe.client.save": "clientside.clientside.overrides.globals.save",
     "frappe.desk.form.save.savedocs": "clientside.clientside.overrides.globals.savedocs",
     "frappe.desk.doctype.system_console.system_console.execute_code": "clientside.clientside.access_control.execute_system_console_code",

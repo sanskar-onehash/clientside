@@ -174,6 +174,7 @@ boot_session = "clientside.boot.extend_bootinfo"
 # Request Events
 # ----------------
 before_request = [
+    "clientside.compat.apply",
     "clientside.enterprise_management.enforce_site_enabled",
     "clientside.platform_rate_limit.enforce_api_rate_limit",
 ]
@@ -181,7 +182,7 @@ before_request = [
 
 # Job Events
 # ----------
-# before_job = ["clientside.utils.before_job"]
+before_job = ["clientside.compat.apply"]
 # after_job = ["clientside.utils.after_job"]
 
 # User Data Protection
